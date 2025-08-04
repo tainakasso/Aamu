@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <title>Rutiinit</title>
+    <style>
+        body {
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+        .instruction {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .sentence-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .sentence {
+            background-color: lightblue;
+            border-radius: 15px;
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: grab;
+            width: fit-content;
+        }
+        .image-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .image-box {
+            margin: 10px;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            width: 150px;
+            height: 150px;
+            position: relative;
+        }
+        .image-box img {
+            max-height: 4cm;
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        .drop-zone {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            min-height: 40px;
+            background-color: #f0f0f0;
+            border-top: 1px solid #ccc;
+            border-radius: 0 0 10px 10px;
+        }
+        .drop-zone p {
+            margin: 0;
+            padding: 5px;
+        }
+        .correct {
+            background-color: lightgreen;
+        }
+        .incorrect {
+            background-color: lightcoral;
+        }
+        #check-button {
+            margin-top: 30px;
+            padding: 10px 20px;
+            border-radius: 15px;
+            background-color: #ddd;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        #score {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="instruction">Yhdistä lause ja kuva</div>
+    <div class="sentence-container" id="sentences">
+        <div class="sentence" draggable="true" id="s1">Minä menen bussilla kurssille.</div>
+        <div class="sentence" draggable="true" id="s2">Minä juon vettä.</div>
+        <div class="sentence" draggable="true" id="s3">Minä puen.</div>
+        <div class="sentence" draggable="true" id="s4">Minä luen kirjaa.</div>
+        <div class="sentence" draggable="true" id="s5">Minä käyn suihkussa.</div>
+        <div class="sentence" draggable="true" id="s6">Minä syön aamupalaa.</div>
+        <div class="sentence" draggable="true" id="s7">Minä herään.</div>
+        <div class="sentence" draggable="true" id="s8">Minä nukun.</div>
+    </div>
+    <div class="image-container">
+        <div class="image-box" data-answer="Minä nukun.">
+            <img src="https://kuha.papunet.net/api/image/24155?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä herään.">
+            <img src="https://kuha.papunet.net/api/image/24188?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä käyn suihkussa.">
+            <img src="https://kuha.papunet.net/api/image/24105?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä puen.">
+            <img src="https://kuha.papunet.net/api/image/23719?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä syön aamupalaa.">
+            <img src="https://kuha.papunet.net/api/image/23829?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä juon vettä.">
+            <img src="https://kuha.papunet.net/api/image/23816?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä luen kirjaa.">
+            <img src="https://kuha.papunet.net/api/image/22904?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+        <div class="image-box" data-answer="Minä menen bussilla kurssille.">
+            <img src="https://kuha.papunet.net/api/image/37249?lang=fi">
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+        </div>
+    </div>
+    <button id="check-button" onclick="checkAnswers()">Tarkista</button>
+    <div id="score"></div>
+
+    <script>
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const dragged = document.getElementById(data);
+            const dropZone = ev.target.closest(".drop-zone");
+            if (dropZone.children.length === 0) {
+                dropZone.appendChild(dragged);
+            }
+        }
+
+        document.querySelectorAll('.sentence').forEach(el => {
+            el.addEventListener('dragstart', drag);
+        });
+
+        function checkAnswers() {
+            let score = 0;
+            document.querySelectorAll('.image-box').forEach(box => {
+                const dropZone = box.querySelector('.drop-zone');
+                const answer = box.getAttribute('data-answer');
+                if (dropZone.children.length > 0) {
+                    const text = dropZone.children[0].textContent;
+                    if (text === answer) {
+                        dropZone.classList.add('correct');
+                        dropZone.classList.remove('incorrect');
+                        score++;
+                    } else {
+                        dropZone.classList.add('incorrect');
+                        dropZone.classList.remove('correct');
+                    }
+                } else {
+                    dropZone.classList.remove('correct');
+                    dropZone.classList.add('incorrect');
+                }
+            });
+            document.getElementById('score').textContent = `Pisteet: ${score}/8`;
+        }
+    </script>
+</body>
+</html>
